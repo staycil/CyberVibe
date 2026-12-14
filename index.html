@@ -494,7 +494,7 @@
             <div class="header" id="header">
                 <h1>Cyber Defender: UCD Sim</h1>
                 <div class="stats">
-                    <span>System Integrity: <strong id="scoreDisplay">100</strong>%</span>
+                    <span>Score: <strong id="scoreDisplay">0</strong>%</span>
                     <span>Sector: <strong id="levelDisplay">1</strong>/<span id="totalDisplay">10</span></span>
                     <span>Best: <strong id="bestDisplay">–</strong></span>
                     <label>
@@ -606,7 +606,7 @@
     /* DATA SKENARIO */
     const SCENARIOS = [
         {
-            id: 'phish', kind: 'email', category: 'Phishing', penalty: 10, time: 30,
+            id: 'phish', kind: 'email', category: 'Phishing', points: 10, time: 30,
             title: 'Incoming Email',
             prompt: 'You work at TechCorp (techcorp.com). Review the email, then decide what to do.',
             from: 'IT Support <admin@tech-corp-update.com>', fromFlag: true,
@@ -627,7 +627,7 @@
             fail: 'Security breach! You clicked a malicious link. Always check the sender\'s actual domain and preview where a link really goes before clicking.'
         },
         {
-            id: 'legit-email', kind: 'email', category: 'Legitimate email', legit: true, penalty: 10, time: 30,
+            id: 'legit-email', kind: 'email', category: 'Legitimate email', legit: true, points: 10, time: 30,
             title: 'Incoming Email',
             prompt: 'You work at TechCorp (techcorp.com). Review the email, then decide what to do.',
             from: 'IT Service Desk <servicedesk@techcorp.com>',
@@ -653,7 +653,7 @@
             fail: 'False alarm. This message came from the real company domain, asked for nothing and linked to the intranet. Over-reporting buries IT in noise, which makes real reports easier to miss.'
         },
         {
-            id: 'usb', kind: 'usb', category: 'Baiting', penalty: 10, time: 30,
+            id: 'usb', kind: 'usb', category: 'Baiting', points: 10, time: 30,
             title: 'Found USB Drive',
             prompt: 'You found a USB drive in the lobby labeled "Confidential Salaries". Drag it to a destination, or tap/press it first and then choose a destination.',
             correct: ['bin'],
@@ -663,7 +663,7 @@
             fail: 'System compromised! The USB contained ransomware that auto-executed the moment it was inserted into your laptop.'
         },
         {
-            id: 'vish', kind: 'call', category: 'Vishing', penalty: 10, time: 30,
+            id: 'vish', kind: 'call', category: 'Vishing', points: 10, time: 30,
             title: 'Urgent Phone Call',
             prompt: 'Your phone is ringing. Decide how to respond.',
             callerName: "CEO's Office", callerNumber: 'Unknown number', unknown: true,
@@ -676,7 +676,7 @@
             fail: 'Account hijacked! You gave away the final layer of your multi-factor authentication. The attacker now has full access.'
         },
         {
-            id: 'legit-call', kind: 'call', category: 'Legitimate call', legit: true, penalty: 10, time: 30,
+            id: 'legit-call', kind: 'call', category: 'Legitimate call', legit: true, points: 10, time: 30,
             title: 'Phone Call',
             prompt: 'Earlier today you opened a helpdesk ticket (#5821) about your VPN. Your phone is ringing.',
             callerName: 'IT Helpdesk', callerNumber: 'Internal ext. 4410', unknown: false,
@@ -689,7 +689,7 @@
             fail: 'You hung up on a legitimate callback. Security is about verifying, not refusing everything. This call matched your own ticket and asked for nothing sensitive.'
         },
         {
-            id: 'pretext', kind: 'chat', category: 'Pretexting', penalty: 10, time: 30,
+            id: 'pretext', kind: 'chat', category: 'Pretexting', points: 10, time: 30,
             title: 'Chat Request',
             prompt: 'A message arrives in the internal chat.',
             chatName: 'Dave (Vendor)',
@@ -705,7 +705,7 @@
             fail: 'Data breach! You sent confidential data to an unauthorized third party based on an unverified claim.'
         },
         {
-            id: 'tail', kind: 'door', category: 'Tailgating', penalty: 10, time: 30,
+            id: 'tail', kind: 'door', category: 'Tailgating', points: 10, time: 30,
             title: 'Secure Entry',
             prompt: 'You just badged into the server room. Someone carrying heavy boxes is rushing up behind you!',
             correct: ['lock'],
@@ -716,7 +716,7 @@
             timeoutFail: 'Physical breach! While you hesitated, the person slipped through the open door. Indecision lets intruders in too.'
         },
         {
-            id: 'invoice', kind: 'email', category: 'Invoice fraud', penalty: 10, time: 30,
+            id: 'invoice', kind: 'email', category: 'Invoice fraud', points: 10, time: 30,
             title: 'Incoming Email',
             prompt: 'You work in Accounts Payable at TechCorp (techcorp.com). Review the email, then decide what to do.',
             from: 'Mark Chen (CFO) <mark.chen.cfo@gmail.com>', fromFlag: true,
@@ -738,7 +738,7 @@
             fail: 'Fraud succeeded! You treated an unverified executive request as real. The attacker captured your login and the payment went to a fraudulent account.'
         },
         {
-            id: 'legit-chat', kind: 'chat', category: 'Legitimate chat', legit: true, penalty: 10, time: 30,
+            id: 'legit-chat', kind: 'chat', category: 'Legitimate chat', legit: true, points: 10, time: 30,
             title: 'Chat Request',
             prompt: 'You are preparing the Q3 report with your team. A message arrives in the internal chat.',
             chatName: 'Priya (Finance Team)',
@@ -754,7 +754,7 @@
             fail: 'Unnecessary friction. This was a known colleague asking for something agreed in a meeting, through the normal shared folder. Verify when something is unusual, not every time.'
         },
         {
-            id: 'smish', kind: 'chat', category: 'Smishing', penalty: 10, time: 30,
+            id: 'smish', kind: 'chat', category: 'Smishing', points: 10, time: 30,
             title: 'Text Message',
             prompt: 'A text message arrives on your phone while you are at work.',
             chatLabel: 'New text message', chatName: 'Unknown sender',
@@ -895,8 +895,9 @@
         if (state.hintUsed) showHint();
         hintBtn.addEventListener('click', () => {
             if (state.hintUsed) return;
-            state.hintUsed = true; state.hintsTotal++; state.score = Math.max(0, state.score - CONFIG.hintCost);
-            updateStats(); showHint();
+            state.hintUsed = true;
+            state.hintsTotal++;
+            showHint();
         });
     }
 
@@ -926,8 +927,16 @@
         const scenario = currentScenario();
         const isCorrect = scenario.correct.includes(answerId);
         if (state.attempt === 0) {
-            state.results[state.index] = { category: scenario.category, legit: !!scenario.legit, timeMs: Math.round(performance.now() - state.levelStartedAt), outcome: isCorrect ? (state.hintUsed ? 'hint' : 'clean') : 'missed' };
-            if (!isCorrect) state.score = Math.max(0, state.score - scenario.penalty);
+            state.results[state.index] = {
+                category: scenario.category,
+                legit: !!scenario.legit,
+                timeMs: Math.round(performance.now() - state.levelStartedAt),
+                outcome: isCorrect ? (state.hintUsed ? 'hint' : 'clean') : 'missed'
+            };
+            if (isCorrect) {
+                const earned = Math.max(0, scenario.points - (state.hintUsed ? CONFIG.hintCost : 0));
+                state.score = Math.min(100, state.score + earned);
+            }
         } else if (isCorrect) {
             state.results[state.index].outcome = 'recovered';
         }
